@@ -14,7 +14,20 @@ app.use(express.json());
 // MongoDB Connection
 mongoose.connect(MONGO_URI)
   .then(() => console.log('Connected to MongoDB successfully!'))
-  .catch((err) => console.error('MongoDB connection error:', err));
+  .catch((err) => {
+    console.error('MongoDB connection error:', err);
+    console.error('MONGO_URI:', MONGO_URI ? 'Set' : 'Not set');
+  });
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  res.json({ 
+    status: 'ok', 
+    database: dbStatus,
+    mongo_uri_set: !!MONGO_URI 
+  });
+});
 
 // Schema and Model
 const productSchema = new mongoose.Schema({
