@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import ProductCard from './components/ProductCard';
 import { PlusCircle, Database, RotateCcw, AlertCircle, CheckCircle, Package } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL || '/api';
+
 function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +31,7 @@ function App() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/products');
+      const res = await fetch(`${API_URL}/products`);
       if (!res.ok) throw new Error('Failed to fetch products');
       const data = await res.json();
       setProducts(data);
@@ -59,14 +61,14 @@ function App() {
       let res;
       if (editingId) {
         // Edit Product
-        res = await fetch(`/api/products/${editingId}`, {
+        res = await fetch(`${API_URL}/products/${editingId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(productData),
         });
       } else {
         // Add Product
-        res = await fetch('/api/products', {
+        res = await fetch(`${API_URL}/products`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(productData),
@@ -106,7 +108,7 @@ function App() {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
-      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Failed to delete product');
       
       setProducts(products.filter(p => p._id !== id));
@@ -123,7 +125,7 @@ function App() {
   // Seed default items
   const handleSeed = async () => {
     try {
-      const res = await fetch('/api/products/seed', { method: 'POST' });
+      const res = await fetch(`${API_URL}/products/seed`, { method: 'POST' });
       if (!res.ok) throw new Error('Failed to seed database');
       const data = await res.json();
       setProducts(data);
