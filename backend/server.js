@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const app = express();
@@ -10,6 +11,11 @@ const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mern_simpl
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve static files from frontend build in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../frontend/dist')));
+}
 
 // MongoDB Connection
 mongoose.connect(MONGO_URI)
@@ -102,6 +108,13 @@ app.post('/api/products/seed', async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
+
+// Catch-all route to serve frontend in production
+if (process.env.NODE_ENV === 'production') {
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+  });
+}
 
 // Start Server
 app.listen(PORT, () => {

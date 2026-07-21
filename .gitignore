@@ -42,3 +42,6 @@ out/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Render
+render.yaml
