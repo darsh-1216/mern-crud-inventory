@@ -1,122 +1,58 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 require('dotenv').config();
 
+const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const productRoutes = require('./routes/productRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+const { ensureAdminExists } = require('./services/authService');
+const mongoose = require('mongoose');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mern_simple_task';
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-// MongoDB Connection
-mongoose.connect(MONGO_URI)
-  .then(() => console.log('Connected to MongoDB successfully!'))
-  .catch((err) => {
-    console.error('MongoDB connection error:', err);
-    console.error('MONGO_URI:', MONGO_URI ? 'Set' : 'Not set');
-  });
-
-// Health check endpoint
+// Health Check Endpoint
 app.get('/api/health', (req, res) => {
   const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
-  res.json({ 
-    status: 'ok', 
+  res.json({
+    status: 'ok',
     database: dbStatus,
-    mongo_uri_set: !!MONGO_URI 
+    mongo_uri_set: !!process.env.MONGO_URI,
   });
 });
 
-// Schema and Model
-const productSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  price: { type: Number, required: true },
-  description: { type: String },
-  category: { type: String, default: 'General' },
-  inStock: { type: Boolean, default: true }
-}, { timestamps: true });
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
 
-const Product = mongoose.model('Product', productSchema);
+// Error Handling Middleware
+app.use(notFound);
+app.use(errorHandler);
 
-// CRUD Endpoints
-
-// 1. Get all products
-app.get('/api/products', async (req, res) => {
-  try {
-    const products = await Product.find().sort({ createdAt: -1 });
-    res.json(products);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+// Connect DB and Start Server
+connectDB().then((connected) => {
+  if (connected) {
+    ensureAdminExists();
   }
 });
 
-// 2. Create a new product
-app.post('/api/products', async (req, res) => {
-  try {
-    const { name, price, description, category, inStock } = req.body;
-    const newProduct = new Product({ name, price, description, category, inStock });
-    const savedProduct = await newProduct.save();
-    res.status(201).json(savedProduct);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
+const server = app.listen(PORT, () => {
+  console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
 });
 
-// 3. Update a product
-app.put('/api/products/:id', async (req, res) => {
-  try {
-    const { name, price, description, category, inStock } = req.body;
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-      { name, price, description, category, inStock },
-      { new: true, runValidators: true }
-    );
-    if (!updatedProduct) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-    res.json(updatedProduct);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use by another process.`);
+    console.error(`Please stop the process on port ${PORT} or change PORT in backend/.env`);
+    process.exit(1);
+  } else {
+    console.error('Server Error:', error);
   }
-});
-
-// 4. Delete a product
-app.delete('/api/products/:id', async (req, res) => {
-  try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
-    if (!deletedProduct) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-    res.json({ message: 'Product deleted successfully' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-// Seeding endpoint to easily populate database with starter data
-app.post('/api/products/seed', async (req, res) => {
-  try {
-    // Clear existing data
-    await Product.deleteMany({});
-    
-    // Seed products
-    const seedProducts = [
-      { name: 'iPhone 15 Pro', price: 999, description: 'Sleek titanium design, Action button, and A17 Pro chip.', category: 'Electronics', inStock: true },
-      { name: 'Mechanical Keyboard', price: 129, description: 'Gateron brown switches, RGB backlit, 75% compact layout.', category: 'Accessories', inStock: true },
-      { name: 'Noise-Cancelling Headphones', price: 299, description: 'Over-ear active noise-cancelling wireless headphones.', category: 'Audio', inStock: true },
-      { name: 'Ergonomic Desk Chair', price: 249, description: 'High-back mesh chair with adjustable lumbar support.', category: 'Furniture', inStock: false }
-    ];
-    
-    const createdProducts = await Product.insertMany(seedProducts);
-    res.status(201).json(createdProducts);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-// Start Server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
 });

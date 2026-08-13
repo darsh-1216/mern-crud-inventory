@@ -1,24 +1,93 @@
-# Product Inventory Manager (MERN)
+# ApexStore - Full-Stack MERN Product Browsing, Shopping & Inventory System
 
-A modern full-stack web application designed for managing a product inventory. Built using the MERN stack (MongoDB, Express.js, React.js, Node.js) with a responsive and premium design.
-
----
-
-## 🚀 Features
-
-- **Full CRUD Functionality**: Create, read, update, and delete products seamlessly.
-- **Dynamic Stats Dashboard**: Real-time cards displaying total products, average price, and in-stock ratio.
-- **Search & Filters**: Search products by title/description and filter by categories (Electronics, Accessories, Audio, Furniture, General).
-- **Data Seeding**: A quick option to populate the database with starter sample data.
-- **Modern & Responsive UI**: Styled with clean CSS, rich gradients, hover animations, glassmorphism-inspired components, and toast notifications.
+A production-grade, full-stack application built using the MERN stack (MongoDB, Express.js, React.js, Node.js) with layered backend/frontend architecture, JWT authentication, role-based authorization (Customer vs Admin), dynamic shopping cart, order placement, customer dashboard, and an administrative restocking portal.
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 Key Features
 
-- **Frontend**: React.js (Vite), CSS3, Lucide Icons.
-- **Backend**: Node.js, Express.js, Mongoose.
-- **Database**: MongoDB (Local or Atlas).
+### 🛍️ Customer & Guest Features
+- **Guest Product Browsing**: Explore product catalog, view detailed specs, search by keyword, and filter by categories without requiring authentication.
+- **JWT Authentication & Authorization**: Secure signup for customer accounts and login functionality.
+- **Interactive Shopping Cart**: Add items, update quantities (capped at available stock), view subtotal/totals, and persist cart state in `localStorage`.
+- **Server-Verified Checkout**: Orders are calculated and stock availability is verified on the server side to guarantee inventory integrity.
+- **Customer Dashboard & Order Tracking**: View user profile, active cart metrics, and historical purchase orders with real-time status indicators (`pending`, `confirmed`, `shipped`, `delivered`, `cancelled`).
+
+### 🛡️ Admin Features
+- **Administrative Portal**: Secure dashboard displaying total products, total stock units, out-of-stock metrics, total orders, and pending dispatch counts.
+- **Full Inventory CRUD**: Add new products, update prices/images/descriptions, and delete inventory items with confirmation dialogs.
+- **Restocking System**: Dedicated restocking modal to add stock units to any product.
+- **Order Fulfillment Management**: View all customer orders, inspect ordered item lists, customer emails, and update order statuses.
+- **Database Seeding**: Easily wipe and seed starter products and default admin account.
+
+---
+
+## 🛠️ Tech Stack & Architecture
+
+- **Frontend**: React.js (v18), Vite, React Router DOM (v6), Lucide Icons, Vanilla CSS3 (Glassmorphism design, CSS tokens, responsive flex/grid).
+- **Backend**: Node.js, Express.js (Modular routes, controllers, services, middleware architecture).
+- **Database**: MongoDB & Mongoose ODM.
+- **Security & Auth**: JWT (`jsonwebtoken`), Password Hashing (`bcryptjs`), Role Middleware (`authorize('admin')`), Protected Routes (`<ProtectedRoute>`).
+
+---
+
+## 📁 Architecture & Folder Structure
+
+```text
+mern-crud-inventory/
+├── backend/
+│   ├── config/
+│   │   └── db.js                 # MongoDB connection setup
+│   ├── models/
+│   │   ├── User.js               # User schema with bcrypt password hashing
+│   │   ├── Product.js            # Product schema with numeric stock
+│   │   └── Order.js              # Order schema with order item snapshots
+│   ├── routes/
+│   │   ├── authRoutes.js         # /api/auth endpoints
+│   │   ├── productRoutes.js      # /api/products endpoints
+│   │   └── orderRoutes.js        # /api/orders endpoints
+│   ├── controllers/
+│   │   ├── authController.js     # Auth route handlers
+│   │   ├── productController.js  # Product route handlers
+│   │   └── orderController.js    # Order route handlers
+│   ├── services/
+│   │   ├── authService.js        # Authentication & initial admin logic
+│   │   ├── productService.js     # Product CRUD & restocking logic
+│   │   └── orderService.js       # Order creation & stock reduction logic
+│   ├── middleware/
+│   │   ├── authMiddleware.js     # JWT Bearer verification
+│   │   ├── roleMiddleware.js     # Role-based access control
+│   │   └── errorMiddleware.js    # Global error handlers
+│   ├── utils/
+│   │   └── generateToken.js      # JWT generator utility
+│   ├── .env                      # Environment configuration
+│   ├── .env.example              # Environment variables template
+│   ├── package.json              # Backend dependencies
+│   └── server.js                 # Application launcher
+├── frontend/
+│   ├── src/
+│   │   ├── components/           # Navbar, Footer, Hero, ProductCard, ProductGrid, Loading, ProtectedRoute
+│   │   ├── pages/                # Home, Products, ProductDetails, Login, Signup, Cart, Checkout, Dashboards
+│   │   ├── services/             # Centralized API fetch helpers (api.js, authService, productService, orderService)
+│   │   ├── context/              # AuthContext & CartContext
+│   │   ├── App.jsx               # Application routes & toast container
+│   │   ├── index.css             # Main styling system
+│   │   └── main.jsx              # React entry point
+│   ├── package.json              # Frontend dependencies
+│   └── vite.config.js            # Vite build & API proxy setup
+└── render.yaml                   # Cloud deployment blueprint
+```
+
+---
+
+## 🔑 Initial Admin & Test Credentials
+
+On server startup, if no admin account exists, an initial admin account is automatically created:
+
+- **Admin Email**: `admin@example.com`
+- **Admin Password**: `admin123`
+
+*Note: Public customer registration (`/signup`) automatically sets the `role` to `'customer'`. Admin accounts can only be created via seed/server logic.*
 
 ---
 
@@ -26,141 +95,47 @@ A modern full-stack web application designed for managing a product inventory. B
 
 ### Prerequisites
 
-Ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (v16+ recommended)
-- [MongoDB](https://www.mongodb.com/try/download/community) (Local instance or MongoDB Atlas URI)
+- Node.js (v16+ recommended)
+- MongoDB running locally at `mongodb://127.0.0.1:27017/mern_simple_task` (or MongoDB Atlas URI)
 
----
+### Setup & Execution
 
-### Setup Instructions
-
-#### 1. Clone the Repository
-```bash
-git clone https://github.com/darsh-1216/mern-crud-inventory.git
-cd mern-crud-inventory
-```
-
-#### 2. Backend Setup
-Navigate to the backend directory, install the required packages, configure the environment variables, and start the server:
+#### 1. Backend Setup
 
 ```bash
-# Go to backend folder
 cd backend
-
-# Install dependencies
 npm install
-
-# Create a .env file and add the following:
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/mern_simple_task
-
-# Start the backend server
 node server.js
 ```
-The server will start running at `http://localhost:5000`.
+*Server runs at `http://localhost:5000`.*
 
-#### 3. Frontend Setup
-Open a new terminal, navigate to the frontend directory, install packages, and start the Vite dev server:
+#### 2. Frontend Setup
 
 ```bash
-# Go to frontend folder
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start the React development server
 npm run dev
 ```
-The application will be running locally at the URL shown in the console (usually `http://localhost:5173`).
+*App runs at `http://localhost:3000` (or `http://localhost:5173`).*
 
 ---
 
-## 📂 Project Structure
+## 🔌 Main API Endpoints
 
-```text
-mern-crud-inventory/
-├── backend/
-│   ├── .env               # Port and DB connection string (ignored by git)
-│   ├── .env.example       # Example environment variables
-│   ├── .gitignore         # Backend git ignore
-│   ├── package.json       # Backend configuration and packages
-│   └── server.js          # Express app server, DB schema, and endpoints
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── ProductCard.jsx   # Individual product card UI component
-│   │   ├── App.jsx        # Main application layout, state, and form
-│   │   ├── index.css      # Core responsive styles & color system
-│   │   └── main.jsx       # Entry point
-│   ├── index.html         # HTML Document structure
-│   ├── package.json       # React configuration and packages
-│   └── vite.config.js     # Vite configuration file
-├── .gitignore             # Git ignore definitions
-└── README.md              # This file
-```
-
----
-
-## 🚀 Deployment
-
-### Deploy to Render (Free)
-
-This project is configured for easy deployment on Render using MongoDB Atlas.
-
-#### 1. Set up MongoDB Atlas
-
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and create a free account
-2. Create a new cluster (free tier)
-3. Create a database user with username and password
-4. Whitelist all IP addresses (0.0.0.0/0) for simplicity
-5. Get your connection string from the "Connect" button
-6. Replace `<password>` with your actual password in the connection string
-
-#### 2. Deploy Backend on Render
-
-1. Push your code to GitHub
-2. Go to [Render](https://render.com) and create a free account
-3. Click "New +" → "Web Service"
-4. Connect your GitHub repository
-5. Configure:
-   - **Root Directory**: `backend`
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-6. Add Environment Variables:
-   - `NODE_ENV`: `production`
-   - `PORT`: `5000`
-   - `MONGO_URI`: Your MongoDB Atlas connection string
-7. Click "Deploy Web Service"
-
-#### 3. Build Frontend
-
-The backend is configured to build and serve the frontend automatically. The build script in `backend/package.json` will:
-- Navigate to the frontend directory
-- Install frontend dependencies
-- Build the React app for production
-
-The built frontend will be served from the backend's `/` route in production.
-
-#### 4. Access Your App
-
-Once deployed, your app will be available at `https://your-app-name.onrender.com`
-
----
-
-## 🔧 Environment Variables
-
-Create a `.env` file in the `backend` directory with:
-
-```env
-PORT=5000
-MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/mern_inventory?retryWrites=true&w=majority
-```
-
-For local development, you can use a local MongoDB instance:
-
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/mern_simple_task
-```
-
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| **POST** | `/api/auth/signup` | Public | Register a new customer account |
+| **POST** | `/api/auth/login` | Public | Authenticate user & return JWT |
+| **GET** | `/api/auth/me` | Protected | Get authenticated user profile |
+| **GET** | `/api/products` | Public | Get all products |
+| **GET** | `/api/products/:id` | Public | Get single product by ID |
+| **POST** | `/api/products` | Admin | Create a new product |
+| **PUT** | `/api/products/:id` | Admin | Update a product |
+| **DELETE** | `/api/products/:id` | Admin | Delete a product |
+| **PATCH** | `/api/products/:id/restock` | Admin | Add stock units to a product |
+| **POST** | `/api/products/seed` | Public / Admin | Seed sample products & initial admin |
+| **POST** | `/api/orders` | Customer | Create order & deduct product stock |
+| **GET** | `/api/orders/my-orders` | Customer | Get customer's purchase order history |
+| **GET** | `/api/orders/:id` | Customer / Admin | Get order details |
+| **GET** | `/api/orders` | Admin | Get all customer orders |
+| **PATCH** | `/api/orders/:id/status` | Admin | Update order status |
